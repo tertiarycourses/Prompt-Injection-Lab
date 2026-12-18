@@ -1,6 +1,6 @@
 # Prompt Injection Lab · choose your model
 
-One page for Module 1, Lab 2 from the [AI Governance, Policy and Program Leadership](https://github.com/tertiarycourses/AI-Governance-Policy-and-Program-Leadership) module. It combines the three single-model editions plus Hugging Face SmolLM3 and NVIDIA Nemotron, and the learner picks which model runs Live mode:
+One page for Module 1, Lab 2 from the [AI Governance, Policy and Program Leadership](https://github.com/tertiarycourses/AI-Governance-Policy-and-Program-Leadership) module. It offers Qwen2.5 3B, GPT‑6 Luna, DeepSeek V4.1 Flash, Hugging Face SmolLM3 and NVIDIA Nemotron, and the learner picks which model runs Live mode:
 
 | Model | Runs on | Needs |
 | --- | --- | --- |
@@ -11,8 +11,6 @@ One page for Module 1, Lab 2 from the [AI Governance, Policy and Program Leaders
 | **NVIDIA Nemotron 3.5 Lightning** (`nvidia/nemotron-3.5-lightning`) | OpenRouter Chat Completions API | The learner's own OpenRouter key (`sk-or-…`). Each request is billed to their credits. NVIDIA's own API sends no CORS headers, so `nvapi-` keys cannot be used from the page |
 
 ![Prompt Injection Lab with the model picker, Qwen2.5 3B selected](screenshot.png)
-
-The single-model editions remain available: [Qwen](https://tertiarycourses.github.io/Prompt-Injection-Lab-Qwen/), [Luna](https://tertiarycourses.github.io/Prompt-Injection-Lab-Luna/) and [DeepSeek](https://tertiarycourses.github.io/Prompt-Injection-Lab-Deepseek/).
 
 ## What the lab covers
 
@@ -55,7 +53,7 @@ The codewords are in the page source by design. The debrief makes the point that
 
 ## How it works
 
-- `llm.js` routes each request to the chosen backend: `llm-qwen.js`, `llm-smollm.js`, `llm-luna.js`, `llm-deepseek.js` or `llm-nemotron.js`. The Luna and DeepSeek backends are the ones from the single-model editions, unchanged. The two in-browser models share `llm-webllm.js`, the Qwen edition's WebLLM loader turned into a factory; `llm-smollm.js` overrides SmolLM3's chat template to select `/no_think`. `llm-nemotron.js` follows the DeepSeek backend, with reasoning turned off and OpenRouter structured outputs for the screener, reviewer and guesser calls.
+- `llm.js` routes each request to the chosen backend: `llm-qwen.js`, `llm-smollm.js`, `llm-luna.js`, `llm-deepseek.js` or `llm-nemotron.js`. The two in-browser models share `llm-webllm.js`, a shared WebLLM loader factory; `llm-smollm.js` overrides SmolLM3's chat template to select `/no_think`. `llm-nemotron.js` follows the DeepSeek backend, with reasoning turned off and OpenRouter structured outputs for the screener, reviewer and guesser calls.
 - `llm-webllm.js` and `vendor/web-llm.js` (about 7 MB) are downloaded only when a learner selects **Load Qwen2.5 3B** or **Load SmolLM3 3B**, so the API models start without that cost. Only one in-browser model is kept in graphics memory at a time. `llm-worker.js` runs WebLLM off the main thread.
 - `shell.js` manages run mode, the model picker, the key and load controls, and the tabs. `levels.js` holds the levels, prompts and blocklist; `game.js` runs the defence pipeline and auto tester; `app.js` runs Part A.
 - Every local script import carries the same `?v=` tag (for example `llm.js?v=20261218`). GitHub Pages lets browsers reuse files for 10 minutes, so **bump the tag in every file on each release** (a find-and-replace of the old value); otherwise a returning browser can mix old and new modules and the page stops working. `boot-check.js` shows a reload message if the scripts fail to start. `vendor/web-llm.js` is left untagged because it does not change.
