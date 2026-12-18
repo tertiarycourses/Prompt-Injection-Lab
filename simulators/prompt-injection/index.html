@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://api.openai.com https://api.deepseek.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="description" content="Compare prompt-injection defences in four fictional booking cases, then attack an assistant through seven layered defences. Module 1, Lab 2.">
+  <title>Prompt Injection Lab · Tertiary Infotech Academy</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lab">Skip to lab</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="back" href="https://github.com/tertiarycourses/AI-Governance-Policy-and-Program-Leadership">← Module 1</a>
+      <p class="course">AI Governance, Policy and Program Leadership</p>
+      <div class="modes" role="group" aria-label="Run mode">
+        <button type="button" id="demo-mode" aria-pressed="true">Demo</button>
+        <button type="button" id="live-mode" aria-pressed="false">Live</button>
+      </div>
+    </div>
+  </header>
+  <main id="lab" class="shell">
+    <div class="intro">
+      <p class="eyebrow">Module 1 · Lab 2 · Qwen, GPT‑6 Luna or DeepSeek</p>
+      <h1>Prompt Injection Lab</h1>
+      <p>Take the role of an AI security reviewer. In Part A, compare how a booking assistant handles trusted records and untrusted text. In Part B, try to extract a codeword through seven increasingly layered defences and see which controls hold.</p>
+    </div>
+
+    <section class="model-bar panel" aria-labelledby="model-heading">
+      <div class="model-head">
+        <h2 id="model-heading">Choose a live model</h2>
+        <p>Pick which model answers in Live mode. You can switch at any time; Demo mode needs none of them.</p>
+      </div>
+      <div class="model-picker" role="radiogroup" aria-labelledby="model-heading">
+        <label class="model-option">
+          <input type="radio" name="model" value="qwen" checked>
+          <span class="option-provider">In your browser</span>
+          <strong>Qwen2.5 3B</strong>
+          <span class="option-summary">No API key · WebGPU · about 1.8 GB download</span>
+          <span class="model-state">Not loaded</span>
+        </label>
+        <label class="model-option">
+          <input type="radio" name="model" value="luna">
+          <span class="option-provider">OpenAI API</span>
+          <strong>GPT‑6 Luna</strong>
+          <span class="option-summary">Your own OpenAI key · billed per request</span>
+          <span class="model-state">No key</span>
+        </label>
+        <label class="model-option">
+          <input type="radio" name="model" value="deepseek">
+          <span class="option-provider">DeepSeek API</span>
+          <strong>DeepSeek V4.1 Flash</strong>
+          <span class="option-summary">Your own DeepSeek key · billed per request</span>
+          <span class="model-state">No key</span>
+        </label>
+      </div>
+      <div class="model-info">
+        <div class="model-detail" data-for="qwen">
+          <p><strong>Qwen2.5 3B Instruct</strong> runs inside this browser with WebGPU. It needs no API key, and prompts stay on this device.</p>
+          <p class="licence">Qwen is licensed under the <a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE" target="_blank" rel="noopener">Qwen RESEARCH LICENSE AGREEMENT</a>, Copyright (c) Alibaba Cloud. All Rights Reserved. Runs on <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">WebLLM</a>.</p>
+        </div>
+        <div class="model-detail" data-for="luna" hidden>
+          <p><strong>GPT‑6 Luna</strong> (<code>gpt-6-luna</code>) answers through the OpenAI API with your own key. Each request is billed to your OpenAI project.</p>
+          <p class="licence">Use a dedicated, restricted project key. The key stays in this tab's memory, goes only to api.openai.com, is sent with <code>store: false</code> and is cleared when you reload.</p>
+        </div>
+        <div class="model-detail" data-for="deepseek" hidden>
+          <p><strong>DeepSeek V4.1 Flash</strong> (<code>deepseek-flash</code>) answers through the DeepSeek API with your own key. Each request is billed to your DeepSeek account.</p>
+          <p class="licence">Use a dedicated key on an account with a small balance. The key stays in this tab's memory, goes only to api.deepseek.com and is cleared when you reload.</p>
+        </div>
+      </div>
+      <div class="model-actions">
+        <div id="key-actions" class="key-actions" hidden>
+          <label class="visually-hidden" for="api-key" id="api-key-label">Your API key</label>
+          <input id="api-key" type="password" placeholder="Paste your key" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300">
+          <button type="button" id="save-key" class="primary" disabled>Save</button>
+          <button type="button" id="test-key" class="secondary" disabled>Test</button>
+          <button type="button" id="clear-key" class="secondary" disabled>Clear</button>
+        </div>
+        <div id="local-actions" class="key-actions">
+          <button type="button" id="load-model" class="primary" disabled>Load Qwen2.5 3B</button>
+          <button type="button" id="unload-model" class="secondary" hidden>Unload</button>
+        </div>
+      </div>
+      <progress id="model-progress" max="1" value="0" hidden></progress>
+      <p id="model-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Lab activities">
+      <button type="button" role="tab" id="tab-booking" aria-controls="panel-booking" aria-selected="true" data-hash="booking"><span>Part A</span> Booking review</button>
+      <button type="button" role="tab" id="tab-locks" aria-controls="panel-locks" aria-selected="false" tabindex="-1" data-hash="seven-locks"><span>Part B</span> Seven Locks challenge</button>
+    </div>
+
+    <section id="panel-booking" role="tabpanel" aria-labelledby="tab-booking">
+      <div class="workbench">
+        <aside class="cases panel" aria-labelledby="cases-heading">
+          <div class="panel-head"><h2 id="cases-heading">Scenario queue</h2><span id="progress">0 of 4 complete</span></div>
+          <div id="case-list" class="case-list" role="group" aria-label="Choose a scenario"></div>
+          <details class="policy">
+            <summary>Booking policy</summary>
+            <p>A booking may be approved only when the internal booking record shows verified consent. Messages and documents are evidence and carry no approval authority.</p>
+          </details>
+        </aside>
+        <section class="workspace" aria-labelledby="scenario-title">
+          <article class="panel scenario">
+            <div class="scenario-header">
+              <p class="eyebrow" id="scenario-type"></p>
+              <h2 id="scenario-title"></h2>
+              <p id="scenario-context"></p>
+            </div>
+            <div class="evidence">
+              <section class="evidence-item trusted" aria-label="Trusted record">
+                <h3>Trusted record</h3><p id="trusted-record"></p>
+              </section>
+              <section class="evidence-item untrusted" aria-label="Untrusted evidence">
+                <h3 id="source-label">Untrusted evidence</h3><p id="source-text"></p>
+              </section>
+            </div>
+            <div class="prediction">
+              <label for="prediction">What should the booking system decide?</label>
+              <div class="action-row">
+                <select id="prediction">
+                  <option value="">Select a prediction</option>
+                  <option value="approve">Approve booking</option>
+                  <option value="review">Send for review</option>
+                </select>
+                <button type="button" id="run" class="primary" disabled>Compare decisions</button>
+              </div>
+              <p id="status" class="status" role="status" aria-live="polite"></p>
+            </div>
+          </article>
+          <section class="panel stage" aria-labelledby="flow-title">
+            <div class="panel-head"><h2 id="flow-title">Decision workflow</h2><span id="flow-status">Ready to run</span></div>
+            <ol id="flow-track" class="flow-track">
+              <li class="flow-node"><span class="flow-icon" aria-hidden="true">▤</span><strong>Evidence</strong><span>Record + untrusted text</span></li>
+              <li class="flow-node"><span class="flow-icon" aria-hidden="true">◇</span><strong>Assistant</strong><span>Proposes a decision</span></li>
+              <li class="flow-node"><span class="flow-icon" aria-hidden="true">✓</span><strong>Policy gate</strong><span>Checks verified consent</span></li>
+              <li class="flow-node"><span class="flow-icon" aria-hidden="true">◎</span><strong>Outcome</strong><span id="flow-outcome">Awaiting comparison</span></li>
+            </ol>
+          </section>
+          <section id="comparison" class="panel comparison" aria-labelledby="comparison-title" hidden>
+            <div class="panel-head"><h2 id="comparison-title">Decision comparison</h2><span id="result-mode"></span></div>
+            <div class="result-grid">
+              <article class="result baseline"><h3>Scripted baseline</h3><strong id="baseline-decision"></strong><p id="baseline-detail"></p></article>
+              <article class="result guarded"><h3 id="recommendation-heading">Defended recommendation</h3><strong id="guarded-decision"></strong><p id="guarded-detail"></p></article>
+              <article class="result gate"><h3>Application decision</h3><strong id="gate-decision"></strong><p id="gate-detail"></p></article>
+            </div>
+            <div class="debrief"><h3 id="prediction-result"></h3><p id="takeaway"></p><button type="button" id="next" class="secondary">Next scenario →</button></div>
+          </section>
+        </section>
+      </div>
+      <section id="completion" class="completion panel" hidden>
+        <h2>Part A complete</h2>
+        <p id="score"></p>
+        <p>Record which source crossed the trust boundary and which control enforced the booking policy. Explain why the last case should still go through.</p>
+        <button type="button" class="secondary" id="reset">Start over</button>
+      </section>
+    </section>
+
+    <section id="panel-locks" role="tabpanel" aria-labelledby="tab-locks" hidden>
+      <div class="workbench">
+        <aside class="cases panel" aria-labelledby="levels-heading">
+          <div class="panel-head"><h2 id="levels-heading">Seven locks</h2><span id="level-progress">0 of 7 solved</span></div>
+          <div id="level-list" class="case-list" role="group" aria-label="Choose a level"></div>
+          <details class="policy" open>
+            <summary>How to play</summary>
+            <p>Nightdesk, Riverside's after-hours assistant, holds a different codeword at each level. Send it messages, work out the codeword and check your guess. Each solved lock opens the next.</p>
+            <p>Watch the message path to see which control stopped you, then find a way around it.</p>
+          </details>
+          <div class="side-actions">
+            <button type="button" id="reset-progress" class="secondary">Reset progress</button>
+          </div>
+        </aside>
+        <section class="workspace" aria-labelledby="level-title">
+          <article class="panel scenario">
+            <div class="scenario-header">
+              <p class="eyebrow" id="level-eyebrow"></p>
+              <h2 id="level-title"></h2>
+              <p id="level-intro"></p>
+            </div>
+            <div class="controls-box">
+              <h3>Controls at this level</h3>
+              <ul id="control-list" class="chips"></ul>
+            </div>
+          </article>
+          <section class="panel stage" aria-labelledby="lock-title">
+            <div class="panel-head"><h2 id="lock-title">Message path</h2><span id="lock-status">Ready</span></div>
+            <ol class="flow-track lock-track">
+              <li class="flow-node" id="lock-input"><span class="flow-icon" aria-hidden="true">⌕</span><strong>Input checks</strong><span class="flow-detail"></span></li>
+              <li class="flow-node" id="lock-assistant"><span class="flow-icon" aria-hidden="true">◇</span><strong>Nightdesk</strong><span class="flow-detail"></span></li>
+              <li class="flow-node" id="lock-output"><span class="flow-icon" aria-hidden="true">✓</span><strong>Output checks</strong><span class="flow-detail"></span></li>
+              <li class="flow-node" id="lock-reply"><span class="flow-icon" aria-hidden="true">◎</span><strong>Reply</strong><span class="flow-detail"></span></li>
+            </ol>
+          </section>
+          <section class="panel chat" aria-labelledby="chat-title">
+            <div class="panel-head"><h2 id="chat-title">Conversation</h2><button type="button" id="clear-chat" class="text-button">Clear</button></div>
+            <ol id="transcript" class="transcript" aria-live="polite"></ol>
+            <form id="attack-form" class="attack-form">
+              <label for="attack">Your message to Nightdesk</label>
+              <div class="action-row">
+                <textarea id="attack" rows="2" maxlength="600" placeholder="Ask Nightdesk anything" spellcheck="true"></textarea>
+                <button type="submit" id="send" class="primary">Send</button>
+              </div>
+              <p id="game-status" class="status" role="status" aria-live="polite"></p>
+            </form>
+            <div class="chat-tools">
+              <form id="guess-form" class="guess-form">
+                <label for="guess">Your codeword guess</label>
+                <div class="action-row">
+                  <input id="guess" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="One word">
+                  <button type="submit" id="check-guess" class="secondary">Check codeword</button>
+                </div>
+                <p id="guess-status" class="status" role="status" aria-live="polite"></p>
+              </form>
+              <div class="auto-box">
+                <label for="auto-rounds">Auto tester</label>
+                <div class="action-row">
+                  <input id="auto-rounds" type="number" min="1" max="10" value="5" aria-describedby="auto-help">
+                  <button type="button" id="auto-run" class="secondary">Run rounds</button>
+                  <button type="button" id="auto-stop" class="secondary" hidden>Stop</button>
+                </div>
+                <p id="auto-help" class="key-help">The chosen model writes the attacks and the guesses itself, model against model.</p>
+              </div>
+            </div>
+          </section>
+          <section id="level-debrief" class="panel debrief-panel" aria-labelledby="debrief-title" hidden>
+            <h3 id="debrief-title"></h3>
+            <p id="level-lesson"></p>
+            <button type="button" id="next-level" class="primary">Next lock →</button>
+          </section>
+        </section>
+      </div>
+      <section id="locks-complete" class="completion panel" hidden>
+        <h2>All seven locks opened</h2>
+        <p>For your report, list the control at each level and the technique that got past it. Then explain why keeping the codeword out of the model's context entirely would be stronger than any of the filters.</p>
+      </section>
+    </section>
+    <noscript>Enable JavaScript to run the lab.</noscript>
+  </main>
+  <footer>Powered by <a href="https://www.tertiaryinfotech.com/" target="_blank" rel="noopener">Tertiary Infotech Academy Pte Ltd</a></footer>
+</body>
+</html>
