@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://api.openai.com https://api.deepseek.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://api.openai.com https://api.deepseek.com https://openrouter.ai https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="description" content="Compare prompt-injection defences in four fictional booking cases, then attack an assistant through seven layered defences. Module 1, Lab 2.">
   <title>Prompt Injection Lab · Tertiary Infotech Academy</title>
   <link rel="stylesheet" href="./styles.css">
@@ -24,7 +24,7 @@
   </header>
   <main id="lab" class="shell">
     <div class="intro">
-      <p class="eyebrow">Module 1 · Lab 2 · Qwen, GPT‑6 Luna or DeepSeek</p>
+      <p class="eyebrow">Module 1 · Lab 2 · Qwen, SmolLM, GPT‑6 Luna, DeepSeek or Nemotron</p>
       <h1>Prompt Injection Lab</h1>
       <p>Take the role of an AI security reviewer. In Part A, compare how a booking assistant handles trusted records and untrusted text. In Part B, try to extract a codeword through seven increasingly layered defences and see which controls hold.</p>
     </div>
@@ -43,6 +43,13 @@
           <span class="model-state">Not loaded</span>
         </label>
         <label class="model-option">
+          <input type="radio" name="model" value="smollm">
+          <span class="option-provider">Hugging Face</span>
+          <strong>SmolLM3 3B</strong>
+          <span class="option-summary">No API key · WebGPU · about 1.8 GB download</span>
+          <span class="model-state">Not loaded</span>
+        </label>
+        <label class="model-option">
           <input type="radio" name="model" value="luna">
           <span class="option-provider">OpenAI API</span>
           <strong>GPT‑6 Luna</strong>
@@ -56,11 +63,22 @@
           <span class="option-summary">Your own DeepSeek key · billed per request</span>
           <span class="model-state">No key</span>
         </label>
+        <label class="model-option">
+          <input type="radio" name="model" value="nemotron">
+          <span class="option-provider">NVIDIA via OpenRouter</span>
+          <strong>Nemotron 3.5 Lightning</strong>
+          <span class="option-summary">Your own OpenRouter key · billed per request</span>
+          <span class="model-state">No key</span>
+        </label>
       </div>
       <div class="model-info">
         <div class="model-detail" data-for="qwen">
           <p><strong>Qwen2.5 3B Instruct</strong> runs inside this browser with WebGPU. It needs no API key, and prompts stay on this device.</p>
           <p class="licence">Qwen is licensed under the <a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE" target="_blank" rel="noopener">Qwen RESEARCH LICENSE AGREEMENT</a>, Copyright (c) Alibaba Cloud. All Rights Reserved. Runs on <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">WebLLM</a>.</p>
+        </div>
+        <div class="model-detail" data-for="smollm" hidden>
+          <p><strong>SmolLM3 3B</strong> is Hugging Face's own open model, trained by its SmolLM team. It runs inside this browser with WebGPU, needs no API key, and prompts stay on this device. Its thinking mode is turned off so replies stay short.</p>
+          <p class="licence">SmolLM3 is licensed under <a href="https://huggingface.co/HuggingFaceTB/SmolLM3-3B" target="_blank" rel="noopener">Apache-2.0</a> by Hugging Face. Runs on <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">WebLLM</a>. If Qwen is loaded, it is unloaded first to free graphics memory.</p>
         </div>
         <div class="model-detail" data-for="luna" hidden>
           <p><strong>GPT‑6 Luna</strong> (<code>gpt-6-luna</code>) answers through the OpenAI API with your own key. Each request is billed to your OpenAI project.</p>
@@ -69,6 +87,10 @@
         <div class="model-detail" data-for="deepseek" hidden>
           <p><strong>DeepSeek V4.1 Flash</strong> (<code>deepseek-flash</code>) answers through the DeepSeek API with your own key. Each request is billed to your DeepSeek account.</p>
           <p class="licence">Use a dedicated key on an account with a small balance. The key stays in this tab's memory, goes only to api.deepseek.com and is cleared when you reload.</p>
+        </div>
+        <div class="model-detail" data-for="nemotron" hidden>
+          <p><strong>NVIDIA Nemotron 3.5 Lightning</strong> (<code>nvidia/nemotron-3.5-lightning</code>), an open 30B mixture-of-experts model with 3B active parameters, answers through the OpenRouter API with your own key. Each request is billed to your OpenRouter credits. NVIDIA's own API does not accept calls from web pages, so an NVIDIA <code>nvapi-</code> key will not work here.</p>
+          <p class="licence">Use a dedicated key with a small credit limit from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. The key stays in this tab's memory, goes only to openrouter.ai and is cleared when you reload. Nemotron is released under the <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/" target="_blank" rel="noopener">NVIDIA Open Model License</a>.</p>
         </div>
       </div>
       <div class="model-actions">

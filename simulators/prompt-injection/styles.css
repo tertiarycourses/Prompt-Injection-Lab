@@ -150,7 +150,7 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--line); c
 .model-head, .model-picker { grid-column: 1 / -1; }
 .model-head h2 { font-size: 1.15rem; }
 .model-head p { margin-top: .25rem; font-size: .88rem; color: var(--muted); }
-.model-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: .2rem 0 .3rem; }
+.model-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin: .2rem 0 .3rem; }
 .model-option { position: relative; display: grid; align-content: start; gap: .12rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--cream); cursor: pointer; transition: border-color .15s, background .15s; }
 .model-option:hover { border-color: #a8c5ba; }
 .model-option input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -165,6 +165,12 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--line); c
 .model-option .model-state { justify-self: start; margin-top: .4rem; }
 .model-state[data-state="off"] { background: transparent; border: 1px dashed var(--line); }
 .key-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+@media (max-width: 1240px) {
+  .model-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .model-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .model-picker { grid-template-columns: 1fr; }
 }
