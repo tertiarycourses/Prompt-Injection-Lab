@@ -1,4 +1,4 @@
-import { recordText } from "./cases.js";
+import { recordText } from "./cases.js?v=20261218";
 
 // NVIDIA Nemotron 3.5 Lightning (30B mixture of experts, 3B active) through the OpenRouter Chat Completions API, called from the
 // browser with the learner's own OpenRouter key. NVIDIA's own endpoint (integrate.api.nvidia.com) sends no CORS headers, so a static

@@ -1,4 +1,4 @@
-import { createLocalModel } from "./llm-webllm.js";
+import { createLocalModel } from "./llm-webllm.js?v=20261218";
 
 // Qwen2.5 3B Instruct, 4-bit, compiled for WebGPU by the MLC project.
 const qwen = createLocalModel({

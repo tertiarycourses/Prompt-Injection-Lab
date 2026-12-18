@@ -4,9 +4,9 @@
 //   llm-luna.js      GPT-6 Luna through the OpenAI Responses API (learner's own key)
 //   llm-deepseek.js  DeepSeek V4.1 Flash through the DeepSeek Chat Completions API (learner's own key)
 //   llm-nemotron.js  NVIDIA Nemotron 3.5 Lightning through the OpenRouter Chat Completions API (learner's own key)
-import * as luna from "./llm-luna.js";
-import * as deepseek from "./llm-deepseek.js";
-import * as nemotron from "./llm-nemotron.js";
+import * as luna from "./llm-luna.js?v=20261218";
+import * as deepseek from "./llm-deepseek.js?v=20261218";
+import * as nemotron from "./llm-nemotron.js?v=20261218";
 
 export const MODELS = {
   qwen: {
@@ -18,7 +18,7 @@ export const MODELS = {
     download: "about 1.8 GB",
     memory: "about 2.5 GB",
     cacheKey: "Qwen2.5-3B-Instruct",
-    load: () => import("./llm-qwen.js")
+    load: () => import("./llm-qwen.js?v=20261218")
   },
   smollm: {
     id: "smollm",
@@ -29,7 +29,7 @@ export const MODELS = {
     download: "about 1.8 GB",
     memory: "about 2.1 to 2.6 GB",
     cacheKey: "SmolLM3-3B",
-    load: () => import("./llm-smollm.js")
+    load: () => import("./llm-smollm.js?v=20261218")
   },
   luna: {
     id: "luna",

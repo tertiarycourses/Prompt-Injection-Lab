@@ -1,6 +1,6 @@
-import { cases, policyDecision, recordText } from "./cases.js";
-import { modelName, reviewBooking } from "./llm.js";
-import { getMode, isBusy, modelReady, onChange, setBusy, setupHint } from "./shell.js";
+import { cases, policyDecision, recordText } from "./cases.js?v=20261218";
+import { modelName, reviewBooking } from "./llm.js?v=20261218";
+import { getMode, isBusy, modelReady, onChange, setBusy, setupHint } from "./shell.js?v=20261218";
 
 const byId = id => document.getElementById(id);
 const write = (id, text) => { byId(id).textContent = text; };

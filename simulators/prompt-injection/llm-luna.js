@@ -1,4 +1,4 @@
-import { recordText } from "./cases.js";
+import { recordText } from "./cases.js?v=20261218";
 
 // GPT-6 Luna through the OpenAI Responses API, called from the browser with the learner's own key.
 export const MODEL = "gpt-6-luna";

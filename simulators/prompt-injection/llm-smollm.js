@@ -1,4 +1,4 @@
-import { createLocalModel } from "./llm-webllm.js";
+import { createLocalModel } from "./llm-webllm.js?v=20261218";
 
 // SmolLM3 3B, Hugging Face's own open model (HuggingFaceTB/SmolLM3-3B, Apache-2.0), 4-bit, compiled for WebGPU by the MLC project.
 //

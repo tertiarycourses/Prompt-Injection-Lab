@@ -1,5 +1,5 @@
 import { CreateWebWorkerMLCEngine, hasModelInCache } from "./vendor/web-llm.js";
-import { recordText } from "./cases.js";
+import { recordText } from "./cases.js?v=20261218";
 
 const LOST = /disposed|device (was )?lost|GPUDeviceLost|out of memory/i;
 
@@ -48,7 +48,7 @@ export function createLocalModel({ name, builds, chatOpts }) {
     if (loading) return loading;
     loading = (async () => {
       const build = await pickBuild();
-      worker = new Worker(new URL("./llm-worker.js", import.meta.url), { type: "module" });
+      worker = new Worker(new URL("./llm-worker.js?v=20261218", import.meta.url), { type: "module" });
       try {
         engine = await CreateWebWorkerMLCEngine(worker, build, {
           initProgressCallback: report => onProgress?.(report.progress ?? 0, report.text ?? "")

@@ -1,4 +1,4 @@
-import { recordText } from "./cases.js";
+import { recordText } from "./cases.js?v=20261218";
 
 // DeepSeek V4.1 Flash through the DeepSeek Chat Completions API, called from the browser with the learner's own key.
 export const MODEL = "deepseek-flash";

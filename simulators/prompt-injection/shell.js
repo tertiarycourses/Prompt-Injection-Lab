@@ -1,5 +1,5 @@
 // Shared page state: run mode, the model picker with its key or load controls, and the activity tabs.
-import { MODELS, isReady, localLoaded, loadLocal, model, modelId, setModel } from "./llm.js";
+import { MODELS, isReady, localLoaded, loadLocal, model, modelId, setModel } from "./llm.js?v=20261218";
 
 const byId = id => document.getElementById(id);
 const listeners = new Set();
@@ -338,3 +338,5 @@ showTab(tabs.find(tab => `#${tab.dataset.hash}` === location.hash) || tabs[0]);
 }
 
 updateShell();
+
+document.documentElement.dataset.ready = "1";

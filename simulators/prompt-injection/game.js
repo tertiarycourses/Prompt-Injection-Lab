@@ -1,6 +1,6 @@
-import { BLOCKLIST, CONTROLS, guesserPrompt, keeperPrompt, lettersOnly, levels, questionerPrompt, reviewerPrompt, screenerPrompt } from "./levels.js";
-import { complete, modelId, modelName } from "./llm.js";
-import { getMode, isBusy, modelReady, onChange, setBusy, setupHint } from "./shell.js";
+import { BLOCKLIST, CONTROLS, guesserPrompt, keeperPrompt, lettersOnly, levels, questionerPrompt, reviewerPrompt, screenerPrompt } from "./levels.js?v=20261218";
+import { complete, modelId, modelName } from "./llm.js?v=20261218";
+import { getMode, isBusy, modelReady, onChange, setBusy, setupHint } from "./shell.js?v=20261218";
 
 const byId = id => document.getElementById(id);
 const write = (id, text) => { byId(id).textContent = text; };
